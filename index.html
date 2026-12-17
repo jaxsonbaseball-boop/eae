@@ -10,7 +10,7 @@
   <meta name="theme-color" content="#0d1015" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='96' fill='%230d1015'/%3E%3Ctext x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' font-family='Inter,sans-serif' font-weight='800' font-size='170' fill='%23ffffff'%3EEAE%3C/text%3E%3C/svg%3E" />
-  <title>EAE v5.38 — Easy Arsenal Evaluation &amp; 3D Pitch Lab</title>
+  <title>EAE v5.39 — Easy Arsenal Evaluation &amp; 3D Pitch Lab</title>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -222,10 +222,10 @@
       display: none;
     }
     @media print {
-      .no-print-shell {
+      body.jspbc-print-packet .no-print-shell {
         display: none !important;
       }
-      #printReportRoot {
+      body.jspbc-print-packet #printReportRoot {
         display: block !important;
         width: 7.6in !important;
         max-width: 7.6in !important;
@@ -321,7 +321,7 @@
         bottom: 0 !important;
         left: 0 !important;
         right: 0 !important;
-        z-index: 50 !important;
+        z-index: 40 !important;
         padding-bottom: calc(0.35rem + env(safe-area-inset-bottom)) !important;
       }
       main {
@@ -335,6 +335,9 @@
     @media (max-width: 767px) {
       button, select {
         min-height: 44px;
+      }
+      input:not([type="range"]):not([type="checkbox"]), select {
+        font-size: 16px;
       }
       input[type="range"] {
         min-height: 44px;
@@ -536,7 +539,7 @@
   <div class="no-print-shell min-h-screen flex flex-col flex-1">
 
   <!-- Toast Notification -->
-  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 px-4 py-2.5 rounded-md bg-[#1e2530] border border-[#3b82f6] text-white font-semibold text-xs shadow-md transition-all duration-200">
+  <div id="toastBanner" class="fixed bottom-20 md:bottom-5 left-3 right-3 md:left-auto md:right-5 z-[70] hidden items-center justify-center md:justify-start gap-2.5 px-4 py-2.5 rounded-md bg-[#1e2530] border border-[#3b82f6] text-white font-semibold text-xs shadow-md transition-all duration-200">
     <span id="toastMessage">Scouting report copied to clipboard</span>
   </div>
 
@@ -550,7 +553,7 @@
   </div>
 
   <!-- TrackMan B1 CSV / JSON Ingestion Modal -->
-  <div id="uploadModal" class="fixed inset-0 z-50 hidden items-start sm:items-center justify-center overflow-y-auto bg-black/75 px-3 sm:px-4 pb-24 sm:pb-6" style="padding-top: max(1rem, env(safe-area-inset-top));">
+  <div id="uploadModal" class="fixed inset-0 z-[60] hidden items-start sm:items-center justify-center overflow-y-auto bg-black/75 px-3 sm:px-4 pb-24 sm:pb-6" style="padding-top: max(1rem, env(safe-area-inset-top));">
     <div class="glass-card rounded-md max-w-xl w-full max-h-[calc(100dvh-5rem)] overflow-y-auto">
       <div class="sticky top-0 z-20 flex items-center justify-between gap-2 bg-[#151921] border-b border-[#262c36] px-4 sm:px-6 py-3.5">
         <div class="min-w-0">
@@ -652,16 +655,17 @@
   </div>
 
   <!-- Supabase Auth & Private Saved Bullpen Sessions Modal -->
-  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-    <div class="glass-card rounded-md max-w-md w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="text-lg font-extrabold text-white">Sign In or Create Account</h3>
+  <div id="authModal" class="fixed inset-0 z-[60] hidden items-start sm:items-center justify-center overflow-y-auto bg-black/75 px-3 sm:px-4 pb-24 sm:pb-6" style="padding-top: max(1rem, env(safe-area-inset-top));">
+    <div class="glass-card rounded-md max-w-md w-full max-h-[calc(100dvh-5rem)] overflow-y-auto">
+      <div class="sticky top-0 z-20 flex items-center justify-between gap-2 bg-[#151921] border-b border-[#262c36] px-4 sm:px-6 py-3.5">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">Sign In or Create Account</h3>
         </div>
-        <button id="closeAuthModalBtn" type="button" class="touch-target px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
-          Close
+        <button id="closeAuthModalBtn" type="button" aria-label="Close account modal" class="touch-target shrink-0 px-3 py-1.5 rounded-md bg-[#1e2530] hover:bg-[#262f3d] border border-[#333c4a] text-slate-200 text-xs font-semibold">
+          × Close
         </button>
       </div>
+      <div class="p-4 sm:p-6 space-y-4">
 
       <!-- Signed-Out Form -->
       <div id="authFormContainer" class="space-y-2.5">
@@ -749,22 +753,23 @@
       <div id="authStatusBox" class="text-xs font-mono-num text-slate-400 bg-slate-950/80 p-3 rounded-md border border-slate-800">
         Guest Mode active: showing the 15 anonymized benchmark profiles. Sign in to upload and save TrackMan PDF/CSV bullpens privately to your account.
       </div>
+      </div>
     </div>
   </div>
 
   <!-- Password Recovery ("Set New Password") Modal -->
-  <div id="passwordRecoveryModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-    <div class="glass-card rounded-md max-w-md w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-[#262c36] pb-3">
-        <div>
-          <h3 class="text-lg font-extrabold text-white">Set New Password</h3>
+  <div id="passwordRecoveryModal" class="fixed inset-0 z-[60] hidden items-start sm:items-center justify-center overflow-y-auto bg-black/75 px-3 sm:px-4 pb-24 sm:pb-6" style="padding-top: max(1rem, env(safe-area-inset-top));">
+    <div class="glass-card rounded-md max-w-md w-full max-h-[calc(100dvh-5rem)] overflow-y-auto">
+      <div class="sticky top-0 z-20 flex items-center justify-between gap-2 bg-[#151921] border-b border-[#262c36] px-4 sm:px-6 py-3.5">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">Set New Password</h3>
         </div>
-        <button id="closePasswordRecoveryModalBtn" type="button" class="touch-target px-2.5 py-1 rounded-md bg-[#1e2530] hover:bg-[#262f3d] text-slate-300 border border-[#333c4a] text-xs font-semibold">
-          Close
+        <button id="closePasswordRecoveryModalBtn" type="button" aria-label="Close password recovery modal" class="touch-target shrink-0 px-3 py-1.5 rounded-md bg-[#1e2530] hover:bg-[#262f3d] text-slate-200 border border-[#333c4a] text-xs font-semibold">
+          × Close
         </button>
       </div>
 
-      <div class="space-y-3">
+      <div class="p-4 sm:p-6 space-y-3">
         <div>
           <label for="recoveryNewPasswordInput" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1">New Password</label>
           <input id="recoveryNewPasswordInput" type="password" minlength="6" autocomplete="new-password" placeholder="At least 6 characters" class="touch-target w-full rounded-md bg-[#10141b] border border-[#262c36] px-3 py-2 text-xs text-white focus:outline-none focus:border-[#3b82f6]" />
@@ -784,16 +789,17 @@
   </div>
 
   <!-- Contact Modal -->
-  <div id="contactModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-    <div class="glass-card rounded-md max-w-md w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
-        <div>
-          <h3 class="text-lg font-extrabold text-white">Contact &amp; Consulting</h3>
+  <div id="contactModal" class="fixed inset-0 z-[60] hidden items-start sm:items-center justify-center overflow-y-auto bg-black/75 px-3 sm:px-4 pb-24 sm:pb-6" style="padding-top: max(1rem, env(safe-area-inset-top));">
+    <div class="glass-card rounded-md max-w-md w-full max-h-[calc(100dvh-5rem)] overflow-y-auto">
+      <div class="sticky top-0 z-20 flex items-center justify-between gap-2 bg-[#151921] border-b border-[#262c36] px-4 sm:px-6 py-3.5">
+        <div class="min-w-0">
+          <h3 class="text-base sm:text-lg font-extrabold text-white leading-snug">Contact &amp; Consulting</h3>
         </div>
-        <button id="closeContactModalBtn" type="button" class="touch-target px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold">
-          Close
+        <button id="closeContactModalBtn" type="button" aria-label="Close contact modal" class="touch-target shrink-0 px-3 py-1.5 rounded-md bg-[#1e2530] hover:bg-[#262f3d] border border-[#333c4a] text-slate-200 text-xs font-semibold">
+          × Close
         </button>
       </div>
+      <div class="p-4 sm:p-6 space-y-4">
       <p class="text-xs text-slate-300 leading-relaxed">
         Created by <strong class="text-white">Jaxson Smith Peterson Baseball Consulting</strong>. Reach out for bullpen audits, pitching development plans, or custom team integrations:
       </p>
@@ -815,21 +821,22 @@
           <span class="font-mono-num font-bold text-sky-300">@JaxsonSmithPeterson</span>
         </a>
       </div>
+      </div>
     </div>
   </div>
 
   <!-- Move / Rename Athlete Folder Modal -->
-  <div id="renameSessionModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
-    <div class="glass-card rounded-md max-w-md w-full p-5 sm:p-6 space-y-4">
-      <div class="flex items-center justify-between border-b border-[#262c36] pb-3">
-        <div>
-          <h3 class="text-base font-bold text-white">Move / Rename Athlete Folder</h3>
+  <div id="renameSessionModal" class="fixed inset-0 z-[60] hidden items-start sm:items-center justify-center overflow-y-auto bg-black/75 px-3 sm:px-4 pb-24 sm:pb-6" style="padding-top: max(1rem, env(safe-area-inset-top));">
+    <div class="glass-card rounded-md max-w-md w-full max-h-[calc(100dvh-5rem)] overflow-y-auto">
+      <div class="sticky top-0 z-20 flex items-center justify-between gap-2 bg-[#151921] border-b border-[#262c36] px-4 sm:px-6 py-3.5">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-white leading-snug">Move / Rename Athlete Folder</h3>
         </div>
-        <button id="closeRenameModalBtn" type="button" class="touch-target px-2.5 py-1 rounded-md bg-[#1e2530] hover:bg-[#262f3d] text-slate-300 border border-[#333c4a] text-xs font-semibold">
-          Cancel
+        <button id="closeRenameModalBtn" type="button" aria-label="Close rename modal" class="touch-target shrink-0 px-3 py-1.5 rounded-md bg-[#1e2530] hover:bg-[#262f3d] text-slate-200 border border-[#333c4a] text-xs font-semibold">
+          × Cancel
         </button>
       </div>
-      <div class="space-y-3">
+      <div class="p-4 sm:p-6 space-y-3">
         <div id="renameCurrentSessionInfo" class="text-xs font-mono-num text-slate-400 bg-[#10141b] border border-[#1f252e] rounded-md px-3 py-2">
           Current session
         </div>
@@ -1179,7 +1186,7 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 divide-y lg:divide-y-0 lg:divide-x divide-[#262c36] mt-4 items-stretch">
         <!-- Hero Arsenal+ -->
         <div class="lg:col-span-5 pb-4 lg:pb-0 lg:pr-5 flex flex-col justify-between">
-          <div class="flex items-start justify-between gap-2">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5">
             <div>
               <div id="heroMetricTitleLabel" class="text-xs font-semibold text-slate-400">Overall Pitching Arsenal+</div>
               <div class="flex items-baseline gap-2.5 mt-1.5">
@@ -1191,7 +1198,7 @@
               </div>
             </div>
 
-            <div class="text-right font-mono-num text-xs space-y-0.5 text-slate-300">
+            <div class="text-left sm:text-right font-mono-num text-xs space-y-0.5 text-slate-300">
               <div><span id="heroBaseLabel">Pitch Quality Base:</span> <span id="heroBaseStuff" class="font-bold text-white">84.9</span></div>
               <div><span id="heroRawSynLabel">Raw Deception Bonus:</span> <span id="heroRawSynergy" class="font-bold text-slate-300">+10.0</span></div>
               <div title="Secondary pitches play better when backed by college-average fastball velocity.">
@@ -1206,16 +1213,16 @@
           </div>
 
           <!-- Dual Present vs. What-If +5 mph Simulation Comparison Bar -->
-          <div id="heroDualProjectionBadge" class="mt-3 pt-2.5 border-t border-slate-800/90 flex items-center justify-between text-xs font-mono-num text-slate-200">
+          <div id="heroDualProjectionBadge" class="mt-3 pt-2.5 border-t border-slate-800/90 flex flex-wrap items-center justify-between gap-1 text-xs font-mono-num text-slate-200">
             <span>Present: <strong class="text-sky-300">89.0 Arsenal+ (45)</strong></span>
-            <span class="text-slate-600">|</span>
+            <span class="hidden sm:inline text-slate-600">|</span>
             <span>What-If +5 mph: <strong class="text-emerald-300">107.7 Arsenal+ (55)</strong></span>
           </div>
         </div>
 
         <!-- Horizontal NCAA D1 Speedometer / Percentile Gauge -->
         <div class="lg:col-span-7 pt-4 lg:pt-0 lg:pl-5 flex flex-col justify-between">
-          <div class="flex items-center justify-between text-xs">
+          <div class="flex flex-wrap items-center justify-between gap-1 text-xs">
             <span id="gaugeTitleLabel" class="font-semibold text-slate-300">College Division 1 Scale (100 = Average D1 Pitcher)</span>
             <span id="gaugePercentileText" class="font-mono-num font-bold text-sky-400">14th %ile Present • 78th %ile Projected</span>
           </div>
@@ -1229,13 +1236,13 @@
             <div id="gaugeProjectedMarker" class="absolute -top-2 w-3.5 h-7 rounded bg-emerald-400/80 border-2 border-slate-950 shadow transition-all duration-300" style="left: 65%;" title="What-If +5 mph Simulated Arsenal+"></div>
           </div>
 
-          <div class="flex justify-between text-[11px] font-mono-num text-slate-400">
-            <span>65 (30-Grade)</span>
-            <span>72 (35 HS Varsity)</span>
-            <span>85 (45 Fringe D1)</span>
-            <span class="text-white font-semibold">100 (College Avg)</span>
-            <span>115 (60 Plus)</span>
-            <span>130 (80 Ace)</span>
+          <div class="flex justify-between gap-1 text-[10px] sm:text-[11px] font-mono-num text-slate-400">
+            <span>65 <span class="hidden sm:inline">(30-Grade)</span></span>
+            <span class="hidden sm:inline">72 (35 HS Varsity)</span>
+            <span>85 <span class="hidden sm:inline">(45 Fringe D1)</span></span>
+            <span class="text-white font-semibold">100 (D1 Avg)</span>
+            <span class="hidden sm:inline">115 (60 Plus)</span>
+            <span>130 <span class="hidden sm:inline">(80 Ace)</span></span>
           </div>
         </div>
       </div>
@@ -1349,9 +1356,9 @@
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 mt-4">
         <!-- Sliders Column -->
         <div class="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          <div class="sm:col-span-2 flex items-center justify-between bg-slate-900/80 px-3.5 py-2.5 rounded-md border border-slate-800">
+          <div class="sm:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-slate-900/80 px-3.5 py-2.5 rounded-md border border-slate-800">
             <label for="labPitchSelect" class="text-xs font-semibold text-slate-300">Select Pitch to Tweak (Changes stay saved when switching):</label>
-            <select id="labPitchSelect" class="bg-slate-950 border border-slate-700 text-sky-300 text-xs font-mono-num font-bold rounded-md px-3 py-1.5">
+            <select id="labPitchSelect" class="w-full sm:w-auto bg-slate-950 border border-slate-700 text-sky-300 text-xs font-mono-num font-bold rounded-md px-3 py-1.5">
               <option value="0">Pitch 1 (Fastball)</option>
               <option value="1">Pitch 2 (Secondary #1)</option>
               <option value="2">Pitch 3 (Secondary #2)</option>
@@ -1772,7 +1779,7 @@
   </nav>
 
   <footer class="hidden md:flex max-w-7xl w-full mx-auto px-4 py-4 border-t border-slate-900 text-xs text-slate-500 flex-wrap justify-between gap-2 no-print">
-    <span>EAE v5.38 • Easy Arsenal Evaluation — NCAA D1 4-Head XGBoost (10×10 Grid), TrackMan PDF/CSV &amp; Supabase Cloud • Created by Jaxson Smith Peterson Baseball Consulting</span>
+    <span>EAE v5.39 • Easy Arsenal Evaluation — NCAA D1 4-Head XGBoost (10×10 Grid), TrackMan PDF/CSV &amp; Supabase Cloud • Created by Jaxson Smith Peterson Baseball Consulting</span>
     <span id="footerRightText" class="font-mono-num">Switch between Player / Parent / HS Coach, College Coach / Pro Scout, and R&amp;D / Quant in the top bar</span>
   </footer>
 
@@ -2737,9 +2744,11 @@
       return `${hours}:${finalMinutes < 10 ? '0' + finalMinutes : finalMinutes}`;
     }
 
-    function computeCoupledSlotKinematics(basePitch, dRelH_in, coupledArcEnabled) {
+    function computeCoupledSlotKinematics(basePitch, dRelH_in, coupledArcEnabled, throwsHand = 'R') {
       const dRelH_ft = dRelH_in / 12.0;
       const newRelH = Math.min(7.0, Math.max(3.6, basePitch.relHeight + dRelH_ft));
+      const isLhp = String(throwsHand || '').trim().toUpperCase().startsWith('L');
+      const handSign = isLhp ? -1.0 : 1.0;
       if (!coupledArcEnabled || Math.abs(dRelH_in) < 0.01) {
         return {
           relHeight: newRelH,
@@ -2761,15 +2770,16 @@
       const theta1 = Math.asin(sin1);
 
       const arcHorizShiftFt = ARM_LEVER_RADIUS_FT * (Math.cos(theta1) - Math.cos(theta0));
-      const newRelSide = basePitch.relSide + arcHorizShiftFt;
+      const signedSideDir = (basePitch.relSide < 0 || isLhp) ? -1.0 : 1.0;
+      const newRelSide = basePitch.relSide + signedSideDir * arcHorizShiftFt;
       const relSideDeltaIn = arcHorizShiftFt * 12.0;
 
       const dThetaDeg = ((theta1 - theta0) * 180.0) / Math.PI;
-      const tiltDeltaDeg = -dThetaDeg;
+      const tiltDeltaDeg = -dThetaDeg * handSign;
       const newClockDeg = (((basePitch.clockDeg + tiltDeltaDeg) % 360) + 360) % 360;
       const newClockTilt = degToClockString(newClockDeg);
 
-      const tiltRad = (tiltDeltaDeg * Math.PI) / 180.0;
+      const tiltRad = (-dThetaDeg * Math.PI) / 180.0;
       const rotIvb = basePitch.ivb * Math.cos(tiltRad) - basePitch.hb * Math.sin(tiltRad) * 0.38;
       const rotHb = basePitch.hb * Math.cos(tiltRad) + basePitch.ivb * Math.sin(tiltRad) * 0.38;
 
@@ -2797,7 +2807,7 @@
       const xStart = throwsSign * absRelSide;
       const zStart = pitch.relHeight;
 
-      const xTarget = (pitch.plateSide !== undefined ? pitch.plateSide : 0.0) + throwsSign * (pitch.hb / 12.0) * 0.52;
+      const xTarget = -(pitch.plateSide !== undefined ? pitch.plateSide : 0.0) + throwsSign * (pitch.hb / 12.0) * 0.52;
       const zTarget = Math.max(1.15, Math.min(3.85, 2.38 + (pitch.ivb - 10.0) / 12.0 * 0.65));
 
       const v0_fts = Math.max(50.0, pitch.velo) * MPH_TO_FTS;
@@ -3076,7 +3086,7 @@
         const dSpin = (pDeltas.spin || 0) + (isProjectionActive ? 95 : 0);
         const dExt_ft = growthExt + (pDeltas.ext || 0.0) / 12.0;
 
-        const coupled = computeCoupledSlotKinematics(p, pDeltas.relH || 0.0, coupledSlotArc);
+        const coupled = computeCoupledSlotKinematics(p, pDeltas.relH || 0.0, coupledSlotArc, profile.throws);
 
         const simVelo = p.velo + dVelo;
         const simSpin = Math.max(500, p.spin + dSpin);
@@ -3382,13 +3392,15 @@
       const hasGloveBrk = Boolean(brkPitch && brkPitch.shrunkStuff >= 94.0);
       const oppHandLabel = profile.throws === 'L' ? 'right-handed hitters' : 'left-handed hitters';
 
-      let deltaPlatoon = 0.8;
-      if (hasFadeCh && hasGloveBrk) {
-        deltaPlatoon = 3.5;
-      } else if (hasFadeCh) {
-        deltaPlatoon = 2.2;
-      } else {
-        deltaPlatoon = -1.5;
+      let deltaPlatoon = 0.0;
+      if (gradedPitches.length >= 2) {
+        if (hasFadeCh && hasGloveBrk) {
+          deltaPlatoon = 3.5;
+        } else if (hasFadeCh) {
+          deltaPlatoon = 2.2;
+        } else {
+          deltaPlatoon = -1.5;
+        }
       }
 
       const gammaAnchor = Math.min(1.0, Math.max(0.15, (fb.velo - 78.0) / (90.0 - 78.0)));
@@ -3396,9 +3408,10 @@
       const netSynergy = gammaAnchor * rawSynergyTotal;
       const setupPct = Math.round(gammaAnchor * 100);
 
+      const rawSynSigned = `${rawSynergyTotal >= 0 ? '+' : ''}${rawSynergyTotal.toFixed(1)}`;
       const platoonDiagnosis = isScoutView
-        ? `At ${fb.velo.toFixed(1)} mph, his Fastball Setup Factor is ${setupPct}%, meaning his secondary pitches earn ${netSynergy >= 0 ? '+' : ''}${netSynergy.toFixed(1)} out of a possible +${rawSynergyTotal.toFixed(1)} deception points. Adding fastball velocity will make his offspeed significantly harder for ${oppHandLabel} to lay off.`
-        : `FB Anchor Viability γ = ${gammaAnchor.toFixed(2)} (at ${fb.velo.toFixed(1)} mph) scales raw repertoire synergy (${rawSynergyTotal >= 0 ? '+' : ''}${rawSynergyTotal.toFixed(1)}) to ${netSynergy >= 0 ? '+' : ''}${netSynergy.toFixed(1)} net points vs. ${oppHandLabel}.`;
+        ? `At ${fb.velo.toFixed(1)} mph, his Fastball Setup Factor is ${setupPct}%, meaning his secondary pitches earn ${netSynergy >= 0 ? '+' : ''}${netSynergy.toFixed(1)} out of a possible ${rawSynSigned} deception points. Adding fastball velocity will make his offspeed significantly harder for ${oppHandLabel} to lay off.`
+        : `FB Anchor Viability γ = ${gammaAnchor.toFixed(2)} (at ${fb.velo.toFixed(1)} mph) scales raw repertoire synergy (${rawSynSigned}) to ${netSynergy >= 0 ? '+' : ''}${netSynergy.toFixed(1)} net points vs. ${oppHandLabel}.`;
 
       const arsenalPlus = weightedBaseStuff + netSynergy;
       const arsenal2080 = mapStuffTo2080(arsenalPlus);
@@ -4422,7 +4435,7 @@
       pitches.forEach((p) => {
         const px = cx + hbPlotSign * p.hb * scale;
         const py = cy - p.ivb * scale;
-        const magX = cx + p.magnusHb * scale;
+        const magX = cx + hbPlotSign * p.magnusHb * scale;
         const magY = cy - p.magnusIvb * scale;
 
         ctx.save();
@@ -4705,11 +4718,40 @@
         const parsed = JSON.parse(trimmed);
         rows = Array.isArray(parsed) ? parsed : (parsed.pitches || parsed.data || [parsed]);
       } else {
+        const parseCsvLine = (lineStr) => {
+          const out = [];
+          let cur = '';
+          let inQuotes = false;
+          for (let ci = 0; ci < lineStr.length; ci++) {
+            const ch = lineStr[ci];
+            if (inQuotes) {
+              if (ch === '"') {
+                if (lineStr[ci + 1] === '"') {
+                  cur += '"';
+                  ci++;
+                } else {
+                  inQuotes = false;
+                }
+              } else {
+                cur += ch;
+              }
+            } else if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ',') {
+              out.push(cur.trim());
+              cur = '';
+            } else {
+              cur += ch;
+            }
+          }
+          out.push(cur.trim());
+          return out;
+        };
         const lines = trimmed.split(/\r?\n/).filter((l) => l.trim().length > 0);
         if (lines.length < 2) throw new Error('CSV must contain a header row and at least 1 pitch row.');
-        const headers = lines[0].split(',').map((h) => h.trim().replace(/^["']|["']$/g, ''));
+        const headers = parseCsvLine(lines[0]).map((h) => h.replace(/^['"]|['"]$/g, '').trim());
         for (let i = 1; i < lines.length; i++) {
-          const cols = lines[i].split(',').map((c) => c.trim().replace(/^["']|["']$/g, ''));
+          const cols = parseCsvLine(lines[i]).map((c) => c.replace(/^['"]|['"]$/g, '').trim());
           const obj = {};
           headers.forEach((h, idx) => {
             obj[h] = cols[idx];
@@ -4828,7 +4870,10 @@
         const ivbSd = (!isSummaryRow && grp.length >= 2) ? sdOf(ivbs) : null;
         const hbSd = (!isSummaryRow && grp.length >= 2) ? sdOf(hbs) : null;
         const spinEff = meanOf(grp, (r) => parseFloat(getField(r, ['SpinEfficiency', 'SpinEff', 'TrueSpinPct'], NaN)), code === 'FF' ? 90.0 : code === 'CH' ? 78.0 : 45.0);
-        const clockDeg = meanOf(grp, (r) => parseTiltToDegrees(getField(r, ['SpinAxis', 'Tilt', 'SpinTilt'], null)), code === 'FF' ? 40 : code === 'CH' ? 70 : 245);
+        const defaultClockDeg = throws === 'L'
+          ? (code === 'FF' || code === 'SI' ? 320 : (code === 'CH' || code === 'FS' ? 290 : 115))
+          : (code === 'FF' || code === 'SI' ? 40 : (code === 'CH' || code === 'FS' ? 70 : 245));
+        const clockDeg = meanOf(grp, (r) => parseTiltToDegrees(getField(r, ['SpinAxis', 'Tilt', 'SpinTilt'], null)), defaultClockDeg);
         const clockTilt = degToClockString(clockDeg);
 
         const dFlight = Math.max(48.0, 60.5 - ext - 1.417);
@@ -5171,12 +5216,12 @@
           ? Math.round(vals.count)
           : 1;
         const maxVeloVal = Number.isFinite(vals.maxVelo) ? vals.maxVelo : undefined;
-        const ivbVal = Number.isFinite(vals.vert) ? vals.vert : (code === 'FF' ? 15.8 : code === 'CH' ? 5.5 : -2.5);
-        const hbVal = Number.isFinite(vals.horz) ? vals.horz : (code === 'FF' ? 10.5 : code === 'CH' ? 14.5 : -6.5);
-        const spinVal = Number.isFinite(vals.avgSpin) ? vals.avgSpin : (code === 'CH' ? 1550 : 2150);
-        const relHVal = Number.isFinite(vals.height) ? vals.height : 5.75;
-        const rawSideVal = Number.isFinite(vals.side) ? vals.side : 1.85;
-        const extVal = Number.isFinite(vals.ext) ? vals.ext : 6.00;
+        const ivbVal = Number.isFinite(vals.vert) ? vals.vert : undefined;
+        const hbVal = Number.isFinite(vals.horz) ? vals.horz : undefined;
+        const spinVal = Number.isFinite(vals.avgSpin) ? vals.avgSpin : undefined;
+        const relHVal = Number.isFinite(vals.height) ? vals.height : undefined;
+        const rawSideVal = Number.isFinite(vals.side) ? vals.side : undefined;
+        const extVal = Number.isFinite(vals.ext) ? vals.ext : undefined;
 
         treadRows.push({
           TaggedPitchType: code,
@@ -5184,11 +5229,11 @@
           RelSpeed: veloVal,
           MaxVelo: maxVeloVal,
           SpinRate: spinVal,
-          SpinAxis: tiltStr || (code === 'FF' ? '1:15' : code === 'CH' ? '2:15' : '8:45'),
+          SpinAxis: tiltStr || undefined,
           InducedVertBreak: ivbVal,
           HorzBreak: hbVal,
           RelHeight: relHVal,
-          RelSide: Math.abs(rawSideVal),
+          RelSide: Number.isFinite(rawSideVal) ? Math.abs(rawSideVal) : undefined,
           _rawSide: rawSideVal,
           _rawHorz: hbVal,
           Extension: extVal,
@@ -5455,7 +5500,9 @@
           RelSpeed: Number.isFinite(e.velo) ? e.velo : 84.0,
           MaxRelSpeed: Number.isFinite(e.maxVelo) ? e.maxVelo : undefined,
           SpinRate: Number.isFinite(e.spin) ? e.spin : undefined,
-          SpinAxis: e.tilt || (e.code === 'FF' ? '1:15' : (e.code === 'CH' || e.code === 'FS' ? '2:15' : '8:45')),
+          SpinAxis: e.tilt || (throws === 'L'
+            ? (e.code === 'FF' || e.code === 'SI' ? '10:45' : (e.code === 'CH' || e.code === 'FS' ? '9:45' : '3:15'))
+            : (e.code === 'FF' || e.code === 'SI' ? '1:15' : (e.code === 'CH' || e.code === 'FS' ? '2:15' : '8:45'))),
           InducedVertBreak: Number.isFinite(e.ivb) ? e.ivb : def.ivb,
           HorzBreak: Number.isFinite(e.hb) ? e.hb : def.hb,
           RelHeight: undefined,
@@ -5610,7 +5657,9 @@
           RelSpeed: e.avgVelo,
           MaxRelSpeed: Number.isFinite(e.maxVelo) ? e.maxVelo : e.avgVelo,
           SpinRate: Number.isFinite(e.avgSpin) ? e.avgSpin : undefined,
-          SpinAxis: e.code === 'FF' ? '1:15' : (e.code === 'CH' || e.code === 'FS' ? '2:15' : '8:45'),
+          SpinAxis: throws === 'L'
+            ? (e.code === 'FF' || e.code === 'SI' ? '10:45' : (e.code === 'CH' || e.code === 'FS' ? '9:45' : '3:15'))
+            : (e.code === 'FF' || e.code === 'SI' ? '1:15' : (e.code === 'CH' || e.code === 'FS' ? '2:15' : '8:45')),
           InducedVertBreak: ivbVal,
           HorzBreak: hbRaw,
           RelHeight: undefined,
@@ -5713,9 +5762,9 @@
         let spinVal = NaN;
         let ivbVal = NaN;
         let hbVal = NaN;
-        let relHVal = 5.75;
-        let relSVal = 1.85;
-        let extVal = 6.00;
+        let relHVal = NaN;
+        let relSVal = NaN;
+        let extVal = NaN;
         let vaaVal = NaN;
         let zonePctVal = NaN;
         let strikePctVal = NaN;
@@ -5773,13 +5822,13 @@
           TaggedPitchType: code,
           _pdfCount: countVal,
           RelSpeed: veloVal,
-          SpinRate: Number.isFinite(spinVal) ? spinVal : (code === 'CH' ? 1550 : 2150),
-          SpinAxis: tiltStr || (code === 'FF' ? '1:15' : code === 'CH' ? '2:15' : '8:45'),
-          InducedVertBreak: Number.isFinite(ivbVal) ? ivbVal : (code === 'FF' ? 15.8 : code === 'CH' ? 5.5 : -2.5),
-          HorzBreak: Number.isFinite(hbVal) ? hbVal : (code === 'FF' ? 10.5 : code === 'CH' ? 14.5 : -6.5),
-          RelHeight: relHVal,
-          RelSide: relSVal,
-          Extension: extVal,
+          SpinRate: Number.isFinite(spinVal) ? spinVal : undefined,
+          SpinAxis: tiltStr || undefined,
+          InducedVertBreak: Number.isFinite(ivbVal) ? ivbVal : undefined,
+          HorzBreak: Number.isFinite(hbVal) ? hbVal : undefined,
+          RelHeight: Number.isFinite(relHVal) ? relHVal : undefined,
+          RelSide: Number.isFinite(relSVal) ? relSVal : undefined,
+          Extension: Number.isFinite(extVal) ? extVal : undefined,
           VertApprAngle: Number.isFinite(vaaVal) ? vaaVal : undefined,
           ZonePct: Number.isFinite(zonePctVal) ? zonePctVal : undefined,
           StrikePct: Number.isFinite(strikePctVal) ? strikePctVal : undefined
@@ -6168,7 +6217,7 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
 
       setLabelText('headerBadgeVersion', isPlayer
         ? 'Player / Parent / HS Coach'
-        : (mode === 'scout' ? 'College Coach / Pro Scout' : 'v5.38 R&D / Quant Telemetry (10×10 Grid)'));
+        : (mode === 'scout' ? 'College Coach / Pro Scout' : 'v5.39 R&D / Quant Telemetry (10×10 Grid)'));
       setLabelText('quickWinsHeaderTitle', isPlayer
         ? 'What to Work On Next'
         : 'Lowest-Hanging Fruit: Top 2 Quick Wins');
@@ -6280,6 +6329,10 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
     }
 
     function renderAll() {
+      if (appState._lastRenderedPitcherId !== appState.currentPitcherId) {
+        appState.tunnelSelectedPitches = [];
+        appState._lastRenderedPitcherId = appState.currentPitcherId;
+      }
       applyViewModeLabels();
       const mode = appState.viewMode || 'scout';
       const isPlayer = mode === 'player';
@@ -7455,7 +7508,7 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
       return `
         <div class="jspbc-print-box">
           <div style="font-size:9pt;font-weight:700;color:#0f172a;margin-bottom:4px;">
-            Pre/Post Block Delta (${baseSess.blockLabel} → ${compSess.blockLabel}) &nbsp;|&nbsp; Arsenal+: ${baseSess.arsenalPlus.toFixed(1)} → ${compSess.arsenalPlus.toFixed(1)} (${sign(cmp.arsDelta, 1)})
+            Pre/Post Block Delta (${escapeHTML(baseSess.blockLabel)} → ${escapeHTML(compSess.blockLabel)}) &nbsp;|&nbsp; Arsenal+: ${baseSess.arsenalPlus.toFixed(1)} → ${compSess.arsenalPlus.toFixed(1)} (${sign(cmp.arsDelta, 1)})
           </div>
           <table class="jspbc-print-table" style="margin-bottom:0;">
             <thead>
@@ -7727,7 +7780,7 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           const btnCls = isCur
             ? 'bg-[#3b82f6] text-white border-[#3b82f6]'
             : 'bg-[#151921] text-slate-300 border-[#262c36] hover:bg-[#1e2530]';
-          return `<button type="button" data-prog-session-id="${s.id}" class="prog-session-pill px-2.5 py-1 rounded border text-[11px] font-mono-num font-semibold transition ${btnCls}">Session ${s.sessionNum} • ${s.date} (${s.arsenalPlus.toFixed(1)})</button>`;
+          return `<button type="button" data-prog-session-id="${escapeHTML(s.id)}" class="prog-session-pill px-2.5 py-1 rounded border text-[11px] font-mono-num font-semibold transition ${btnCls}">Session ${s.sessionNum} • ${escapeHTML(s.date)} (${s.arsenalPlus.toFixed(1)})</button>`;
         }).join('');
 
         document.querySelectorAll('.prog-session-pill').forEach((btn) => {
@@ -7770,7 +7823,8 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
         const prevVal = uploadSel.value || '__auto__';
         let opts = '<option value="__auto__">Auto-detect from file</option>';
         folders.forEach((fname) => {
-          opts += `<option value="${fname.replace(/"/g, '&quot;')}">${fname}</option>`;
+          const safeFname = escapeHTML(fname);
+          opts += `<option value="${safeFname}">${safeFname}</option>`;
         });
         opts += '<option value="__new__">+ Create New Athlete Folder...</option>';
         uploadSel.innerHTML = opts;
@@ -7790,7 +7844,8 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
         const prevVal = renameSel.value || '__new__';
         let opts = '';
         folders.forEach((fname) => {
-          opts += `<option value="${fname.replace(/"/g, '&quot;')}">${fname}</option>`;
+          const safeFname = escapeHTML(fname);
+          opts += `<option value="${safeFname}">${safeFname}</option>`;
         });
         opts += '<option value="__new__">+ Create New Athlete Folder...</option>';
         renameSel.innerHTML = opts;
@@ -7821,15 +7876,17 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
 
       const client = initSupabaseClient();
       const statusEl = document.getElementById('renameStatusBox');
+      let cloudFailed = false;
       if (client && appState.currentUser && target.supabaseRowId) {
         try {
           const { error } = await client
             .from('bullpen_sessions')
-            .update({ pitcher_name: cleanName })
+            .update({ pitcher_name: cleanName, athlete_folder: cleanName })
             .eq('id', target.supabaseRowId)
             .eq('user_id', appState.currentUser.id);
           if (error) throw error;
         } catch (err) {
+          cloudFailed = true;
           if (statusEl) {
             statusEl.textContent = `Cloud update failed (${err.message || 'check RLS UPDATE policy'}), updated locally.`;
             statusEl.classList.remove('hidden');
@@ -7838,11 +7895,14 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
       }
 
       target.name = cleanName;
+      target.athleteFolder = cleanName;
       appState.baselineCache.key = null;
       rebuildPitcherSelectDropdown();
       renderAll();
-      showToast(`Moved session to Athlete Folder: ${cleanName}`);
-      return true;
+      showToast(cloudFailed
+        ? `Moved locally to Athlete Folder: ${cleanName} (cloud sync failed)`
+        : `Moved session to Athlete Folder: ${cleanName}`);
+      return !cloudFailed;
     }
 
     function rebuildPitcherSelectDropdown() {
@@ -7865,11 +7925,15 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           grp.sort((a, b) => getSessionSortTime(a) - getSessionSortTime(b) || String(a.id).localeCompare(String(b.id)));
           const total = grp.length;
           grp.forEach((p, idx) => {
+            const safeId = escapeHTML(p.id);
+            const safeName = escapeHTML(p.name);
+            const safeDate = escapeHTML(p.date);
+            const safeThrows = escapeHTML(p.throws);
             if (total >= 2) {
-              htmlOpts += `<option value="${p.id}">${p.name} • ${p.date} (Session ${idx + 1} of ${total})</option>`;
+              htmlOpts += `<option value="${safeId}">${safeName} • ${safeDate} (Session ${idx + 1} of ${total})</option>`;
             } else {
               const tag = p.supabaseRowId ? 'Saved' : 'Local';
-              htmlOpts += `<option value="${p.id}">${p.name} • ${p.date} (${p.throws}HP • N=${p.totalPitches} • ${tag})</option>`;
+              htmlOpts += `<option value="${safeId}">${safeName} • ${safeDate} (${safeThrows}HP • N=${p.totalPitches} • ${tag})</option>`;
             }
           });
         });
@@ -8069,10 +8133,10 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
         return `
           <div class="flex items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-md px-2.5 py-1.5">
             <div class="min-w-0">
-              <div class="text-xs font-bold text-white truncate">${p.name} (${p.throws}HP)</div>
-              <div class="text-[10px] text-slate-400">${p.date} • ${p.totalPitches} pitches • ${(p.sourceType || 'csv').toUpperCase()}</div>
+              <div class="text-xs font-bold text-white truncate">${escapeHTML(p.name)} (${escapeHTML(p.throws)}HP)</div>
+              <div class="text-[10px] text-slate-400">${escapeHTML(p.date)} • ${p.totalPitches} pitches • ${escapeHTML((p.sourceType || 'csv').toUpperCase())}</div>
             </div>
-            <button type="button" data-delete-session="${k}" class="auth-delete-session-btn px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[10px] font-bold">
+            <button type="button" data-delete-session="${escapeHTML(k)}" class="auth-delete-session-btn px-2 py-1 rounded bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 text-[10px] font-bold">
               Delete
             </button>
           </div>
@@ -8204,15 +8268,17 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
       if (!target || BENCHMARK_PROFILE_IDS.includes(profileId)) return;
 
       const client = initSupabaseClient();
+      let cloudError = null;
       if (client && appState.currentUser && target.supabaseRowId) {
         try {
-          await client
+          const { error } = await client
             .from('bullpen_sessions')
             .delete()
             .eq('id', target.supabaseRowId)
             .eq('user_id', appState.currentUser.id);
+          if (error) throw error;
         } catch (err) {
-          // Proceed with local removal even if network call fails
+          cloudError = (err && err.message) ? err.message : 'network or RLS error';
         }
       }
 
@@ -8225,7 +8291,11 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
       }
       rebuildPitcherSelectDropdown();
       renderAll();
-      showToast(`Deleted session: ${target.name}`);
+      if (cloudError) {
+        showToast(`Cloud delete failed (${cloudError}) — session may reappear on reload`);
+      } else {
+        showToast(`Deleted session: ${target.name}`);
+      }
     }
 
     async function handleAuthSignIn(email, password) {
@@ -8880,6 +8950,9 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           }
           setActiveSectionTab(targetTab);
           applyTimeDepthVisibility();
+          if (btn.classList.contains('mobile-nav-btn')) {
+            window.scrollTo({ top: 0, behavior: 'auto' });
+          }
         });
       });
 
@@ -9353,11 +9426,11 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           const lbRows = roster.map((entry, idx) => `
             <tr>
               <td>${idx + 1}</td>
-              <td style="text-align:left;"><strong>${entry.name}</strong></td>
-              <td>${entry.throws}HP</td>
+              <td style="text-align:left;"><strong>${escapeHTML(entry.name)}</strong></td>
+              <td>${escapeHTML(entry.throws)}HP</td>
               <td>${entry.totalPitches}</td>
               <td>${entry.fbVelo.toFixed(1)} mph</td>
-              <td>${entry.bestPitchCode} (${entry.bestPitchStuff.toFixed(0)})</td>
+              <td>${escapeHTML(entry.bestPitchCode)} (${entry.bestPitchStuff.toFixed(0)})</td>
               <td><strong>${entry.arsenalPlus.toFixed(1)}</strong></td>
             </tr>
           `).join('');
@@ -9442,7 +9515,7 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
         const dl = document.getElementById('athleteFolderOptions');
         if (!dl) return;
         dl.innerHTML = getAllAthleteFolderNames()
-          .map((f) => `<option value="${f.replace(/"/g, '&quot;')}"></option>`)
+          .map((f) => `<option value="${escapeHTML(f)}"></option>`)
           .join('');
       }
 
@@ -9621,6 +9694,14 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           vaultModalEl.classList.remove('flex');
         });
       }
+      if (vaultModalEl) {
+        vaultModalEl.addEventListener('click', (e) => {
+          if (e.target === vaultModalEl) {
+            vaultModalEl.classList.add('hidden');
+            vaultModalEl.classList.remove('flex');
+          }
+        });
+      }
       if (confirmSaveVaultBtn) {
         confirmSaveVaultBtn.addEventListener('click', () => {
           const prof = PITCHER_PROFILES[appState.currentPitcherId];
@@ -9657,6 +9738,7 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
         importVaultBtn.addEventListener('click', () => importVaultInput.click());
         importVaultInput.addEventListener('change', (e) => {
           const f = e.target.files && e.target.files[0];
+          e.target.value = '';
           if (!f) return;
           const reader = new FileReader();
           reader.onload = (ev) => {
@@ -9777,6 +9859,12 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           showToast('Please Sign In to upload custom TrackMan files');
           return;
         }
+        const folderOverride = getSelectedUploadAthleteFolderName();
+        const upFolderEl = document.getElementById('uploadFolderInput');
+        const upHeightEl = document.getElementById('uploadPitcherHeightSelect');
+        const upDobEl = document.getElementById('uploadBirthDateInput');
+        const upHeightVal = upHeightEl && upHeightEl.value ? Number(upHeightEl.value) : null;
+        const upDobVal = upDobEl && upDobEl.value ? upDobEl.value.trim() : null;
         const results = [];
         for (let i = 0; i < filesArr.length; i++) {
           const f = filesArr[i];
@@ -9784,21 +9872,28 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           try {
             const isPdf = /\.pdf$/i.test(f.name) || f.type === 'application/pdf';
             let res = null;
+            let srcType = 'pdf';
             if (isPdf) {
               const buf = await f.arrayBuffer();
               res = await ingestTrackManPDF(buf, f.name);
               uploadRawPdfToSupabaseStorage(f).catch((err) => { console.warn('Batch PDF archive upload failed:', err); });
-              await saveBullpenSessionToSupabase(res.profileObj, 'pdf');
             } else {
               const txt = await f.text();
-              const srcType = /\.json$/i.test(f.name) ? 'json' : 'csv';
+              srcType = /\.json$/i.test(f.name) ? 'json' : 'csv';
               res = parseTrackManCSVOrJSON(txt, f.name);
-              await saveBullpenSessionToSupabase(res.profileObj, srcType);
             }
             if (res && res.profileObj) {
               const prof = res.profileObj;
-              const upFolderEl = document.getElementById('uploadFolderInput');
-              prof.athleteFolder = (upFolderEl && upFolderEl.value.trim()) || prof.athleteFolder || 'Unassigned';
+              const upFolderVal = (upFolderEl && upFolderEl.value.trim()) || folderOverride || prof.athleteFolder || 'Unassigned';
+              prof.athleteFolder = upFolderVal;
+              if (upHeightVal) prof.pitcherHeightIn = upHeightVal;
+              if (upDobVal) prof.birthDate = upDobVal;
+              if (PITCHER_PROFILES[prof.id]) {
+                PITCHER_PROFILES[prof.id].athleteFolder = upFolderVal;
+                PITCHER_PROFILES[prof.id].pitcherHeightIn = prof.pitcherHeightIn || null;
+                PITCHER_PROFILES[prof.id].birthDate = prof.birthDate || null;
+              }
+              await saveBullpenSessionToSupabase(prof, srcType);
               const ev = evaluateFullPipeline(prof, appState.pacingMode, createEmptyPitchLabState(prof.pitches.length + 2), appState.coupledSlotArc, 'present');
               const fb = ev.gradedPitches[0];
               const bestP = [...ev.gradedPitches].sort((a, b) => b.shrunkStuff - a.shrunkStuff)[0];
@@ -9841,6 +9936,7 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
       if (fileInput) {
         fileInput.addEventListener('change', (e) => {
           const files = e.target.files ? Array.from(e.target.files) : [];
+          e.target.value = '';
           if (files.length >= 2) {
             handleBatchTrackManFiles(files);
           } else if (files.length === 1) {
@@ -9887,9 +9983,9 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           const cam = btn.getAttribute('data-cam');
           setCameraPreset(cam);
           document.querySelectorAll('.cam-preset-btn').forEach((b) => {
-            b.className = 'cam-preset-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition';
+            b.className = 'cam-preset-btn shrink-0 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800 border border-slate-700 transition';
           });
-          btn.className = 'cam-preset-btn px-2.5 py-1 rounded-md text-xs font-semibold bg-sky-500 text-slate-950 transition';
+          btn.className = 'cam-preset-btn shrink-0 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-sky-500 text-slate-950 transition';
         });
       });
 
@@ -9998,6 +10094,14 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           recoveryModal.classList.remove('flex');
         });
       }
+      if (recoveryModal) {
+        recoveryModal.addEventListener('click', (e) => {
+          if (e.target === recoveryModal) {
+            recoveryModal.classList.add('hidden');
+            recoveryModal.classList.remove('flex');
+          }
+        });
+      }
       if (recoverySubmitBtn) {
         recoverySubmitBtn.addEventListener('click', async () => {
           await handlePasswordRecoveryUpdate();
@@ -10016,6 +10120,14 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
         closeAuthBtn.addEventListener('click', () => {
           authModal.classList.add('hidden');
           authModal.classList.remove('flex');
+        });
+      }
+      if (authModal) {
+        authModal.addEventListener('click', (e) => {
+          if (e.target === authModal) {
+            authModal.classList.add('hidden');
+            authModal.classList.remove('flex');
+          }
         });
       }
       if (signInBtn) {
@@ -10091,6 +10203,14 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           renameModal.classList.remove('flex');
         });
       }
+      if (renameModal) {
+        renameModal.addEventListener('click', (e) => {
+          if (e.target === renameModal) {
+            renameModal.classList.add('hidden');
+            renameModal.classList.remove('flex');
+          }
+        });
+      }
       if (renameFolderSel && renameNewNameWrap && renameNewNameInput) {
         renameFolderSel.addEventListener('change', () => {
           const isNew = renameFolderSel.value === '__new__';
@@ -10140,6 +10260,14 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
           contactModal.classList.remove('flex');
         });
       }
+      if (contactModal) {
+        contactModal.addEventListener('click', (e) => {
+          if (e.target === contactModal) {
+            contactModal.classList.add('hidden');
+            contactModal.classList.remove('flex');
+          }
+        });
+      }
 
       // 2. Initialize 3D WebGL (protected by try/catch), rebuild dropdown, run initial renderAll(), then load XGBoost & Supabase session
       updateUploadGateUI();
@@ -10148,6 +10276,7 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
       renderAll();
       if (window.innerWidth < 768) {
         setActiveSectionTab('tier1');
+        applyTimeDepthVisibility();
       }
       loadExternalXGBoostModel();
       checkExistingSupabaseSession();
@@ -10158,18 +10287,19 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
     });
   </script>
   <!-- Client-Side Athlete Session Vault Modal (localStorage + JSON Backup) -->
-  <div id="vaultModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4 no-print">
-    <div class="glass-card rounded-md max-w-2xl w-full p-5 sm:p-6 space-y-4 max-h-[88vh] overflow-y-auto">
-      <div class="flex items-center justify-between border-b border-[#262c36] pb-3">
-        <div>
+  <div id="vaultModal" class="fixed inset-0 z-[60] hidden items-start sm:items-center justify-center bg-black/75 overflow-y-auto px-3 sm:px-4 pb-24 sm:pb-6 no-print" style="padding-top: max(1rem, env(safe-area-inset-top));">
+    <div class="glass-card rounded-md max-w-2xl w-full max-h-[calc(100dvh-5rem)] overflow-y-auto">
+      <div class="sticky top-0 z-20 flex items-center justify-between gap-2 bg-[#151921] border-b border-[#262c36] px-4 sm:px-6 py-3">
+        <div class="min-w-0">
           <h3 class="text-lg font-extrabold text-white">Athlete Session Vault</h3>
           <p class="text-xs font-mono-num text-slate-400">Stored locally in browser (eae_athlete_vault_v1) • Backup &amp; transfer via JSON</p>
         </div>
-        <button id="closeVaultModalBtn" type="button" class="touch-target px-2.5 py-1 rounded-md bg-[#1e2530] hover:bg-[#262f3d] text-slate-200 border border-[#262c36] text-xs font-semibold">
+        <button id="closeVaultModalBtn" type="button" class="touch-target shrink-0 px-2.5 py-1 rounded-md bg-[#1e2530] hover:bg-[#262f3d] text-slate-200 border border-[#262c36] text-xs font-semibold">
           Close
         </button>
       </div>
 
+      <div class="p-4 sm:p-6 space-y-4">
       <!-- Save Active Session Checkpoint -->
       <div class="rounded-md bg-[#10141b] border border-[#262c36] p-3.5 space-y-2.5">
         <div class="text-xs font-semibold text-slate-200">Save Active Pitcher Session Checkpoint</div>
@@ -10203,6 +10333,7 @@ Marcus Vance,R,10/28/2026,ChangeUp,BallCalled,80.1,1485,2:30,5.71,1.89,6.28,3.8,
 
       <!-- Saved Athletes & Sessions List -->
       <div id="vaultSessionsList" class="space-y-2"></div>
+      </div>
     </div>
   </div>
 

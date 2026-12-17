@@ -1,10 +1,17 @@
-const CACHE_NAME = "eae-cache-v5.38";
+const CACHE_NAME = "eae-cache-v5.39";
 const PRECACHE_URLS = [
   "./",
   "./index.html",
   "./manifest.json",
   "./data/processed/ncaa_d1_stuff_model.json"
 ];
+const ALLOWED_CDN_ORIGINS = new Set([
+  "https://cdn.tailwindcss.com",
+  "https://cdnjs.cloudflare.com",
+  "https://cdn.jsdelivr.net",
+  "https://fonts.googleapis.com",
+  "https://fonts.gstatic.com"
+]);
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
@@ -35,7 +42,24 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;
+  if (url.origin !== self.location.origin) {
+    if (!ALLOWED_CDN_ORIGINS.has(url.origin)) return;
+    event.respondWith(
+      caches.match(req).then((cached) => {
+        const networkFetch = fetch(req)
+          .then((networkResp) => {
+            if (networkResp && (networkResp.ok || networkResp.type === "opaque")) {
+              const clone = networkResp.clone();
+              caches.open(CACHE_NAME).then((cache) => cache.put(req, clone));
+            }
+            return networkResp;
+          })
+          .catch(() => cached || Response.error());
+        return cached || networkFetch;
+      })
+    );
+    return;
+  }
 
   const isNetworkFirst =
     req.mode === "navigate" ||
